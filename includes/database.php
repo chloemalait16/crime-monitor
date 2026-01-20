@@ -94,47 +94,65 @@ class Database {
 
     // Add new crime incident
     public function addCrime($data) {
+        // Validate required fields
+        if (empty($data['title']) || empty($data['incident_date']) || empty($data['category_id'])) {
+            throw new InvalidArgumentException('Title, incident date, and category are required');
+        }
+
         $sql = "INSERT INTO crime_incidents
                 (category_id, title, description, location, latitude, longitude, incident_date, status, severity)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                VALUES (:category_id, :title, :description, :location, :latitude, :longitude, :incident_date, :status, :severity)";
 
-        return $this->query($sql, [
-            $data['category_id'],
-            $data['title'],
-            $data['description'],
-            $data['location'],
-            $data['latitude'] ?? null,
-            $data['longitude'] ?? null,
-            $data['incident_date'],
-            $data['status'] ?? 'reported',
-            $data['severity'] ?? 'medium'
+        $stmt = $this->connection->prepare($sql);
+        $stmt->execute([
+            ':category_id' => (int)$data['category_id'],
+            ':title' => trim($data['title']),
+            ':description' => trim($data['description'] ?? ''),
+            ':location' => trim($data['location'] ?? ''),
+            ':latitude' => $data['latitude'] ?? null,
+            ':longitude' => $data['longitude'] ?? null,
+            ':incident_date' => $data['incident_date'],
+            ':status' => $data['status'] ?? 'reported',
+            ':severity' => $data['severity'] ?? 'medium'
         ]);
+
+        return $stmt;
     }
 
     // Update crime incident
     public function updateCrime($id, $data) {
-        $sql = "UPDATE crime_incidents SET
-                category_id = ?, title = ?, description = ?, location = ?,
-                latitude = ?, longitude = ?, incident_date = ?, status = ?, severity = ?
-                WHERE id = ?";
+        // Validate required fields
+        if (empty($data['title']) || empty($data['incident_date']) || empty($data['category_id'])) {
+            throw new InvalidArgumentException('Title, incident date, and category are required');
+        }
 
-        return $this->query($sql, [
-            $data['category_id'],
-            $data['title'],
-            $data['description'],
-            $data['location'],
-            $data['latitude'] ?? null,
-            $data['longitude'] ?? null,
-            $data['incident_date'],
-            $data['status'],
-            $data['severity'],
-            $id
+        $sql = "UPDATE crime_incidents SET
+                category_id = :category_id, title = :title, description = :description, location = :location,
+                latitude = :latitude, longitude = :longitude, incident_date = :incident_date, status = :status, severity = :severity
+                WHERE id = :id";
+
+        $stmt = $this->connection->prepare($sql);
+        $stmt->execute([
+            ':category_id' => (int)$data['category_id'],
+            ':title' => trim($data['title']),
+            ':description' => trim($data['description'] ?? ''),
+            ':location' => trim($data['location'] ?? ''),
+            ':latitude' => $data['latitude'] ?? null,
+            ':longitude' => $data['longitude'] ?? null,
+            ':incident_date' => $data['incident_date'],
+            ':status' => $data['status'],
+            ':severity' => $data['severity'],
+            ':id' => (int)$id
         ]);
+
+        return $stmt;
     }
 
     // Delete crime incident
     public function deleteCrime($id) {
-        return $this->query("DELETE FROM crime_incidents WHERE id = ?", [$id]);
+        $stmt = $this->connection->prepare("DELETE FROM crime_incidents WHERE id = :id");
+        $stmt->execute([':id' => (int)$id]);
+        return $stmt;
     }
 
     // Get all categories

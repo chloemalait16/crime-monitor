@@ -9,15 +9,14 @@ define('DB_PASS', ''); // Change this to your MySQL password
 define('SITE_NAME', 'Crime Monitor');
 define('SITE_URL', 'http://localhost/crime-monitor/public/');
 
-// Admin configuration
-define('ADMIN_USERNAME', 'admin');
-define('ADMIN_PASSWORD', 'admin123'); // Change this immediately!
+// Admin configuration - REMOVED HARDCODED CREDENTIALS
+// Admin credentials should be managed through the database
 
 // Security settings
 define('SESSION_LIFETIME', 3600); // 1 hour
 define('CSRF_TOKEN_LENGTH', 32);
 
-// Error reporting (set to 0 in production)
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+// Error reporting (DISABLED in production for security)
+error_reporting(0);
+ini_set('display_errors', 0);
 ?>

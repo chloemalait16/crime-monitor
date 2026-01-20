@@ -36,9 +36,9 @@ CREATE TABLE crime_incidents (
     FOREIGN KEY (category_id) REFERENCES crime_categories(id)
 );
 
--- Insert default admin user (password: admin123 - CHANGE THIS!)
-INSERT INTO admins (username, password_hash, email) VALUES
-('admin', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin@crimemonitor.com');
+-- Note: Admin accounts should be created using setup_admin.php script
+-- This ensures proper password hashing with bcrypt
+-- DO NOT insert admin accounts directly into this file
 
 -- Insert sample crime categories
 INSERT INTO crime_categories (name, description) VALUES

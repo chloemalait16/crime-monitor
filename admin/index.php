@@ -6,7 +6,7 @@ try {
     require_once $includes_path . 'database.php';
     require_once $includes_path . 'functions.php';
 
-    // requireAdmin(); // Disabled for now
+    requireAdmin(); // ENABLED: Require admin authentication
 } catch (Exception $e) {
     // Fallback error page
     http_response_code(500);
@@ -27,6 +27,7 @@ $categories = $db->getCategories()->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -35,6 +36,7 @@ $categories = $db->getCategories()->fetchAll();
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="../public/css/style.css" rel="stylesheet">
 </head>
+
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
@@ -43,7 +45,8 @@ $categories = $db->getCategories()->fetchAll();
             </a>
             <div class="navbar-nav ms-auto">
                 <span class="navbar-text me-3">
-                    <i class="fas fa-user me-1"></i>Welcome, <?php echo isset($_SESSION['admin_username']) ? sanitize($_SESSION['admin_username']) : 'Admin'; ?>
+                    <i class="fas fa-user me-1"></i>Welcome,
+                    <?php echo isset($_SESSION['admin_username']) ? sanitize($_SESSION['admin_username']) : 'Admin'; ?>
                 </span>
                 <a class="nav-link" href="logout.php">
                     <i class="fas fa-sign-out-alt"></i> Logout
@@ -128,7 +131,8 @@ $categories = $db->getCategories()->fetchAll();
                         <h5 class="card-title">
                             <i class="fas fa-search"></i> Investigating
                         </h5>
-                        <h3 class="pulse-animation"><?php echo getStatusCount($stats['by_status'], 'investigating'); ?></h3>
+                        <h3 class="pulse-animation"><?php echo getStatusCount($stats['by_status'], 'investigating'); ?>
+                        </h3>
                     </div>
                 </div>
             </div>
@@ -156,38 +160,39 @@ $categories = $db->getCategories()->fetchAll();
                     </div>
                     <div class="card-body">
                         <?php if (empty($recentCrimes)): ?>
-                            <p class="text-center text-muted">No crime incidents found.</p>
+                        <p class="text-center text-muted">No crime incidents found.</p>
                         <?php else: ?>
-                            <div class="table-responsive">
-                                <table class="table table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th>Date</th>
-                                            <th>Title</th>
-                                            <th>Category</th>
-                                            <th>Location</th>
-                                            <th>Status</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($recentCrimes as $crime): ?>
-                                            <tr>
-                                                <td><?php echo formatDate($crime['incident_date']); ?></td>
-                                                <td><?php echo sanitize($crime['title']); ?></td>
-                                                <td><?php echo sanitize($crime['category_name']); ?></td>
-                                                <td><?php echo sanitize($crime['location'] ?: 'N/A'); ?></td>
-                                                <td><?php echo getStatusBadge($crime['status']); ?></td>
-                                                <td>
-                                                    <a href="edit-crime.php?id=<?php echo $crime['id']; ?>" class="btn btn-sm btn-outline-primary">
-                                                        <i class="fas fa-edit"></i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Title</th>
+                                        <th>Category</th>
+                                        <th>Location</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($recentCrimes as $crime): ?>
+                                    <tr>
+                                        <td><?php echo formatDate($crime['incident_date']); ?></td>
+                                        <td><?php echo sanitize($crime['title']); ?></td>
+                                        <td><?php echo sanitize($crime['category_name']); ?></td>
+                                        <td><?php echo sanitize($crime['location'] ?: 'N/A'); ?></td>
+                                        <td><?php echo getStatusBadge($crime['status']); ?></td>
+                                        <td>
+                                            <a href="edit-crime.php?id=<?php echo $crime['id']; ?>"
+                                                class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -197,4 +202,5 @@ $categories = $db->getCategories()->fetchAll();
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

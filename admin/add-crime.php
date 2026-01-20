@@ -3,7 +3,7 @@ require_once '../includes/config.php';
 require_once '../includes/database.php';
 require_once '../includes/functions.php';
 
-// requireAdmin(); // Disabled for now
+requireAdmin(); // ENABLED: Require admin authentication
 
 $db = Database::getInstance();
 
@@ -53,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -61,6 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="../public/css/style.css" rel="stylesheet">
 </head>
+
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
@@ -95,13 +97,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <?php if ($message): ?>
-            <div class="row mb-4">
-                <div class="col-12">
-                    <div class="alert alert-danger" role="alert">
-                        <i class="fas fa-exclamation-triangle me-2"></i><?php echo $message; ?>
-                    </div>
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert alert-danger" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i><?php echo $message; ?>
                 </div>
             </div>
+        </div>
         <?php endif; ?>
 
         <div class="row">
@@ -109,13 +111,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="card">
                     <div class="card-body">
                         <form method="POST" action="">
+                            <input type="hidden" name="csrf_token" value="<?php echo generateCSRFToken(); ?>">
+
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label for="title" class="form-label">
                                         <i class="fas fa-heading me-1"></i>Title *
                                     </label>
                                     <input type="text" class="form-control" id="title" name="title"
-                                           value="<?php echo sanitize($_POST['title'] ?? ''); ?>" required>
+                                        value="<?php echo sanitize($_POST['title'] ?? ''); ?>" required>
                                 </div>
 
                                 <div class="col-md-6 mb-3">
@@ -125,10 +129,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     <select class="form-select" id="category_id" name="category_id" required>
                                         <option value="">Select Category</option>
                                         <?php foreach ($categories as $category): ?>
-                                            <option value="<?php echo $category['id']; ?>"
-                                                    <?php echo (isset($_POST['category_id']) && $_POST['category_id'] == $category['id']) ? 'selected' : ''; ?>>
-                                                <?php echo sanitize($category['name']); ?>
-                                            </option>
+                                        <option value="<?php echo $category['id']; ?>"
+                                            <?php echo (isset($_POST['category_id']) && $_POST['category_id'] == $category['id']) ? 'selected' : ''; ?>>
+                                            <?php echo sanitize($category['name']); ?>
+                                        </option>
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
@@ -138,7 +142,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 <label for="description" class="form-label">
                                     <i class="fas fa-align-left me-1"></i>Description
                                 </label>
-                                <textarea class="form-control" id="description" name="description" rows="3"><?php echo sanitize($_POST['description'] ?? ''); ?></textarea>
+                                <textarea class="form-control" id="description" name="description"
+                                    rows="3"><?php echo sanitize($_POST['description'] ?? ''); ?></textarea>
                             </div>
 
                             <div class="row">
@@ -147,7 +152,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <i class="fas fa-map-marker-alt me-1"></i>Location
                                     </label>
                                     <input type="text" class="form-control" id="location" name="location"
-                                           value="<?php echo sanitize($_POST['location'] ?? ''); ?>">
+                                        value="<?php echo sanitize($_POST['location'] ?? ''); ?>">
                                 </div>
 
                                 <div class="col-md-6 mb-3">
@@ -155,7 +160,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <i class="fas fa-calendar me-1"></i>Incident Date *
                                     </label>
                                     <input type="date" class="form-control" id="incident_date" name="incident_date"
-                                           value="<?php echo sanitize($_POST['incident_date'] ?? ''); ?>" required>
+                                        value="<?php echo sanitize($_POST['incident_date'] ?? ''); ?>" required>
                                 </div>
                             </div>
 
@@ -165,9 +170,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <i class="fas fa-info-circle me-1"></i>Status
                                     </label>
                                     <select class="form-select" id="status" name="status">
-                                        <option value="reported" <?php echo (($_POST['status'] ?? 'reported') === 'reported') ? 'selected' : ''; ?>>Reported</option>
-                                        <option value="investigating" <?php echo (($_POST['status'] ?? '') === 'investigating') ? 'selected' : ''; ?>>Investigating</option>
-                                        <option value="resolved" <?php echo (($_POST['status'] ?? '') === 'resolved') ? 'selected' : ''; ?>>Resolved</option>
+                                        <option value="reported"
+                                            <?php echo (($_POST['status'] ?? 'reported') === 'reported') ? 'selected' : ''; ?>>
+                                            Reported</option>
+                                        <option value="investigating"
+                                            <?php echo (($_POST['status'] ?? '') === 'investigating') ? 'selected' : ''; ?>>
+                                            Investigating</option>
+                                        <option value="resolved"
+                                            <?php echo (($_POST['status'] ?? '') === 'resolved') ? 'selected' : ''; ?>>
+                                            Resolved</option>
                                     </select>
                                 </div>
 
@@ -176,9 +187,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                         <i class="fas fa-exclamation-triangle me-1"></i>Severity
                                     </label>
                                     <select class="form-select" id="severity" name="severity">
-                                        <option value="low" <?php echo (($_POST['severity'] ?? 'medium') === 'low') ? 'selected' : ''; ?>>Low</option>
-                                        <option value="medium" <?php echo (($_POST['severity'] ?? 'medium') === 'medium') ? 'selected' : ''; ?>>Medium</option>
-                                        <option value="high" <?php echo (($_POST['severity'] ?? '') === 'high') ? 'selected' : ''; ?>>High</option>
+                                        <option value="low"
+                                            <?php echo (($_POST['severity'] ?? 'medium') === 'low') ? 'selected' : ''; ?>>
+                                            Low</option>
+                                        <option value="medium"
+                                            <?php echo (($_POST['severity'] ?? 'medium') === 'medium') ? 'selected' : ''; ?>>
+                                            Medium</option>
+                                        <option value="high"
+                                            <?php echo (($_POST['severity'] ?? '') === 'high') ? 'selected' : ''; ?>>
+                                            High</option>
                                     </select>
                                 </div>
 
@@ -189,11 +206,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     <div class="row">
                                         <div class="col-6">
                                             <input type="number" step="any" class="form-control" name="latitude"
-                                                   placeholder="Latitude" value="<?php echo sanitize($_POST['latitude'] ?? ''); ?>">
+                                                placeholder="Latitude"
+                                                value="<?php echo sanitize($_POST['latitude'] ?? ''); ?>">
                                         </div>
                                         <div class="col-6">
                                             <input type="number" step="any" class="form-control" name="longitude"
-                                                   placeholder="Longitude" value="<?php echo sanitize($_POST['longitude'] ?? ''); ?>">
+                                                placeholder="Longitude"
+                                                value="<?php echo sanitize($_POST['longitude'] ?? ''); ?>">
                                         </div>
                                     </div>
                                 </div>
@@ -216,4 +235,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>
